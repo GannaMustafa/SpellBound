@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-public class Collectiables : MonoBehaviour
+public class Collectibles : MonoBehaviour
 {
     public int inventory =0;
     [SerializeField] TextMeshProUGUI num;
@@ -20,7 +20,7 @@ public class Collectiables : MonoBehaviour
             UpdateUI();
         }
     }
-    private void UpdateUI()
+    public void UpdateUI()
     {
         num.text = inventory + "";
     }
