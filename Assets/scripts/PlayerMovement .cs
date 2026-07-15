@@ -88,11 +88,11 @@ public class PlayerMovement : MonoBehaviour
         {
             if (kick != null)
             {
-                other.attachedRigidbody.AddForce(transform.forward * kickForce);
+                other.attachedRigidbody.AddForce(transform.forward * kickForce, ForceMode.Impulse);
             }
             if (punch != null)
             {
-                other.attachedRigidbody.AddForce(transform.forward * kickForce);
+                other.attachedRigidbody.AddForce(transform.forward * kickForce, ForceMode.Impulse );
             }
         }
     }
