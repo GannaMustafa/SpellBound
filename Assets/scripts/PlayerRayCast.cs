@@ -32,7 +32,7 @@ public class PlayerRayCast : MonoBehaviour
             }
             else
             {
-                   // interactText.text = "";
+                    interactText.text = "";
             }
         }        
     }
