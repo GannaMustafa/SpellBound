@@ -1,28 +1,39 @@
 using TMPro;
 using UnityEngine;
+using System.Collections;
+
 
 public class Collectibles : MonoBehaviour
 {
-    public int inventory =0;
     [SerializeField] TextMeshProUGUI num;
 
     private void Start()
     {
         UpdateUI();
+        
+        
+    }
+
+    IEnumerator Collect()
+    {
+        yield return new WaitForSeconds(5f);
     }
 
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Collectable"))
         {
-            inventory++;
+            GameManager.Instance.AddInv();
             other.gameObject.SetActive(false);
             UpdateUI();
         }
     }
     public void UpdateUI()
     {
-        num.text = inventory + "";
+        if (num != null)
+        {
+            num.text = GameManager.Instance.inventory.ToString();
+        }
     }
 
 }

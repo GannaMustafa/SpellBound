@@ -25,7 +25,7 @@ public class PlayerRayCast : MonoBehaviour
                     animator.SetTrigger("Gather");
                     hit.collider.gameObject.SetActive(false);
                     interactText.text = "";
-                    collectable.inventory++;
+                    GameManager.Instance.inventory++;
                     collectable.UpdateUI();
                 }
 
