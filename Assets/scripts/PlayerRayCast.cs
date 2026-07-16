@@ -1,5 +1,7 @@
 using TMPro;
 using UnityEngine;
+using System.Collections;
+
 
 public class PlayerRayCast : MonoBehaviour
 {
@@ -23,8 +25,8 @@ public class PlayerRayCast : MonoBehaviour
                 if (Input.GetKeyDown(KeyCode.E))
                 {
                     animator.SetTrigger("Gather");
-                    hit.collider.gameObject.SetActive(false);
                     interactText.text = "";
+                    StartCoroutine(DestroyGO());
                     GameManager.Instance.inventory++;
                     collectable.UpdateUI();
                 }
@@ -34,6 +36,13 @@ public class PlayerRayCast : MonoBehaviour
             {
                     interactText.text = "";
             }
-        }        
+        }
+        IEnumerator DestroyGO()
+        {
+        yield return new WaitForSeconds(3f);
+        hit.collider.gameObject.SetActive(false);
+
+        }
     }
+    
 }

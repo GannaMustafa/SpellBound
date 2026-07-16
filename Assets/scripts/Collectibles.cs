@@ -6,6 +6,7 @@ using System.Collections;
 public class Collectibles : MonoBehaviour
 {
     [SerializeField] TextMeshProUGUI num;
+    private GameObject gameobject;
 
     private void Start()
     {
@@ -14,18 +15,16 @@ public class Collectibles : MonoBehaviour
         
     }
 
-    IEnumerator Collect()
-    {
-        yield return new WaitForSeconds(5f);
-    }
+
 
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Collectable"))
         {
             GameManager.Instance.AddInv();
-            other.gameObject.SetActive(false);
+            gameobject=other.gameObject;
             UpdateUI();
+
         }
     }
     public void UpdateUI()
