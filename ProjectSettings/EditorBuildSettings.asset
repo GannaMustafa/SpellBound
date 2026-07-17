@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Astronaut.unity
     guid: 6673c8200e32ce842a8310b739f4e3c5
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: c70e8f2e98eb2f24c95cd19986246533
   m_configObjects: {}
