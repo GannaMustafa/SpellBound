@@ -9,6 +9,9 @@ public class GameManager : MonoBehaviour
     public int inventory = 0;
     public int score = 0;
 
+    private const string InventoryKey = "Inventory";
+    private const string ScoreKey = "Score";
+
     void Start()
     {
         if (Instance != null && Instance!=this)
@@ -28,10 +31,18 @@ public class GameManager : MonoBehaviour
     public void LoadScene(string name)
     {
         SceneManager.LoadScene(name);
+        if (name == "Astronaut") {
+
+             AudioManager.instance.audioSource.volume = 0.4f;
+        }
+        else if (name == "MainMenu") {
+            AudioManager.instance.audioSource.volume = 1.0f;
+        }
     }
     public void LoadScene(int SceneNo)
     {
         SceneManager.LoadScene(SceneNo);
+        AudioManager.instance.audioSource.volume = 0.4f;
     }
     public void AddScore(int amount)
     {
@@ -50,6 +61,15 @@ public class GameManager : MonoBehaviour
     {
         Application.Quit();
     }
+    public void SaveGame()
+    {
+        PlayerPrefs.SetInt("Inventory", inventory);
+        PlayerPrefs.SetInt("Score", score);
+    }
 
-
+    public void LoadGame()
+    {
+        inventory = PlayerPrefs.GetInt("Inventory", 0);
+        score = PlayerPrefs.GetInt("Score", 0);
+    }
 }

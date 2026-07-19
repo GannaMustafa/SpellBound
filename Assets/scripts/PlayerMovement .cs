@@ -10,6 +10,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] Animator animator;
     [SerializeField] BoxCollider punch;
     [SerializeField] BoxCollider kick;
+    
 
 
 
@@ -38,7 +39,6 @@ public class PlayerMovement : MonoBehaviour
         
         if (inputMagnitude > 0.1f)
         {
-
             speedValue = isSprinting ? 1f : 0.5f;
         }
         else
@@ -78,6 +78,10 @@ public class PlayerMovement : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.F))
         {
             animator.SetTrigger("Dance");
+        }
+        if (Input.GetKeyDown(KeyCode.X))
+        {
+            animator.SetTrigger("Shoot");
         }
     }
     public float kickForce = 10f;

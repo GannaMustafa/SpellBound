@@ -40,6 +40,7 @@ public class PlayerRayCast : MonoBehaviour
                 {
                     isGathering = true;
                     animator.SetTrigger("Gather");
+                    AudioManager.instance.PlayGatherSound();
                     interactText.text = "";
 
                     hit.collider.enabled = false;
