@@ -1431,6 +1431,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   shoot: {fileID: 8300000, guid: a5bb7b4c25abce348b35aec580c096ea, type: 3}
   gather: {fileID: 8300000, guid: d9d4d5c2bd8c19e4da374fed8cd00102, type: 3}
+  monsterHit: {fileID: 8300000, guid: 2177af7ab1078aa46a7a4512baf1480e, type: 3}
   audioSource: {fileID: 1205927124}
 --- !u!82 &1205927124
 AudioSource:

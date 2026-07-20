@@ -67,21 +67,17 @@ public class PlayerMovement : MonoBehaviour
     }
      void HandleActions()
     {
-        if (Input.GetKeyDown(KeyCode.R))
+        if (Input.GetKeyDown(KeyCode.K))
         {
             animator.SetTrigger("Kick");
         } 
-        if (Input.GetKeyDown(KeyCode.T))
+        if (Input.GetKeyDown(KeyCode.P))
         {
             animator.SetTrigger("Punch");
         }
         if (Input.GetKeyDown(KeyCode.F))
         {
             animator.SetTrigger("Dance");
-        }
-        if (Input.GetKeyDown(KeyCode.X))
-        {
-            animator.SetTrigger("Shoot");
         }
     }
     public float kickForce = 10f;

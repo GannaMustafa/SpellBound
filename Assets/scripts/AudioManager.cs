@@ -6,6 +6,7 @@ public class AudioManager : MonoBehaviour
     public static AudioManager instance;
     public AudioClip shoot;
     public AudioClip gather;
+    public AudioClip monsterHit;
     public AudioSource audioSource;
 
 
@@ -29,6 +30,11 @@ public class AudioManager : MonoBehaviour
     public void PlayGatherSound()
     {
         audioSource.PlayOneShot(gather);
+    }
+
+    public void PlayEnemyHitSound()
+    {
+        audioSource.PlayOneShot(monsterHit);
     }
 
 }

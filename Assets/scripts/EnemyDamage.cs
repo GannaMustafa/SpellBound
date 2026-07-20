@@ -4,17 +4,20 @@ using UnityEngine.UI;
 public class EnemyDamage : MonoBehaviour,Damagable
 {
     public int maxHealth = 100;
-    public int health { get; set; }
+    public int health { get; set; } 
     [SerializeField] private Slider healthSlider;
 
 
-
-    void Update()
+    void Start()
     {
-        healthSlider.maxValue = 100;
-        healthSlider.minValue = 0;
-        healthSlider.value = health;
-        
+        health = maxHealth;
+
+        if (healthSlider != null)
+        {
+            healthSlider.maxValue = maxHealth;
+            healthSlider.minValue = 0;
+            UpdateHealthUI(); 
+        }
     }
     public void Die()
     {
@@ -25,8 +28,9 @@ public class EnemyDamage : MonoBehaviour,Damagable
     public void TakeDamage(int damage)
     {
         health -= damage;
-
-        if(health <= 0)
+        UpdateHealthUI();
+        AudioManager.instance.PlayEnemyHitSound();
+        if (health <= 0)
         {
             Die();
         }

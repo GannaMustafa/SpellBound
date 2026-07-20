@@ -19,6 +19,10 @@ public class PlayerRayCast : MonoBehaviour
 
     void Update()
     {
+        if (score != null && GameManager.Instance != null)
+        {
+            score.text = GameManager.Instance.inventory.ToString();
+        }
         if (interactText != null)
         {
             if (!isGathering)
@@ -45,7 +49,7 @@ public class PlayerRayCast : MonoBehaviour
 
                     hit.collider.enabled = false;
 
-                    GameManager.Instance.AddInv();
+                    GameManager.Instance.AddInv(8);
 
                     UpdateUI();
 

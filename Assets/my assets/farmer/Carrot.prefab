@@ -68,6 +68,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Carrot
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 12c555f201bf6364a80ef61a4ee726e8, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -75,6 +79,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 12c555f201bf6364a80ef61a4ee726e8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 310672946298379313}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 12c555f201bf6364a80ef61a4ee726e8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6538423379874040931}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 12c555f201bf6364a80ef61a4ee726e8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6599895171851560208}
   m_SourcePrefab: {fileID: 100100000, guid: 12c555f201bf6364a80ef61a4ee726e8, type: 3}
 --- !u!1 &3849339809027087608 stripped
 GameObject:
@@ -108,3 +118,40 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &6538423379874040931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3849339809027087608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb8c30c6ede4fa4d8e6fa84271f8cfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Bullet
+  damage: 10
+  hitEffect: {fileID: 4021103657954561960, guid: 5c755f9bc5253ea418e919994537dcc7, type: 3}
+--- !u!136 &6599895171851560208
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3849339809027087608}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.047387224
+  m_Height: 0.28614637
+  m_Direction: 1
+  m_Center: {x: 1.0058621e-11, y: -0.041375626, z: -0.00000029494043}
