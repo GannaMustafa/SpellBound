@@ -9,7 +9,7 @@ public class Bullet : MonoBehaviour
     {
         if(other.CompareTag("Enemy"))
         {
-            other.GetComponent<EnemyDamage>().TakeDamage(damage);
+            other.GetComponent<Enemy>().TakeDamage(damage);
 
             if (hitEffect != null)
             {

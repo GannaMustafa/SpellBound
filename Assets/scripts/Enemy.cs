@@ -1,39 +1,37 @@
-using System;
-using System.Security.Cryptography.X509Certificates;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
 
 public class Enemy : MonoBehaviour, IEnemy, Damagable
 {
-    public enum EnemyState
-    {
-        Idle,
-        Patrol,
-        Chase,
-        Attack,
-        Dead
-    }
+    public enum EnemyState { Idle, Patrol, Chase, Attack, Dead }
+
     public int health { get; set; }
     public int maxHealth = 100;
 
     [SerializeField] private Slider healthBar;
     [SerializeField] private Transform playerTransform;
     [SerializeField] private Transform[] patrolPoints;
+    [SerializeField] private Animator animator;
 
     [Header("Detection Settings")]
     [SerializeField] private float detectionRange = 10f;
     [SerializeField] private float attackRange = 2f;
     [SerializeField] private float eyeHeight = 2f;
-    [SerializeField] private LayerMask DetectionMask;
+    [SerializeField] private LayerMask detectionMask;
 
     [Header("Patrol Settings")]
     [SerializeField] private float idleWaitTime = 2f;
+
+    [Header("Attack Settings")]
+    [SerializeField] private float attackCooldown = 1.5f;
+    [SerializeField] private int attackDamage = 10;
 
     private NavMeshAgent agent;
     private int currentPatrolIndex = 0;
     private bool isWaiting = false;
     private float waitTimer = 0f;
+    private float attackTimer = 0f;
 
     [SerializeField] private EnemyState currentState = EnemyState.Idle;
 
@@ -41,21 +39,24 @@ public class Enemy : MonoBehaviour, IEnemy, Damagable
     {
         agent = GetComponent<NavMeshAgent>();
         health = maxHealth;
-        UpdateHealthBar();
-    }
+        UpdateHealthUI();
 
-    private void UpdateHealthBar()
-    {
-        if (healthBar != null)
+        if (patrolPoints.Length > 0)
         {
-            healthBar.maxValue = maxHealth;
-            healthBar.value = health;
+            ChangeState(EnemyState.Patrol);
         }
     }
 
     private void Update()
     {
-        if(currentState==EnemyState.Dead) return;
+        if (currentState == EnemyState.Dead) return;
+
+        if (health <= 0 && currentState != EnemyState.Dead)
+        {
+            Die();
+            return;
+        }
+
         switch (currentState)
         {
             case EnemyState.Idle:
@@ -71,121 +72,223 @@ public class Enemy : MonoBehaviour, IEnemy, Damagable
                 HandleAttackState();
                 break;
         }
-    }
+        float targetSpeed = 0f;
+        if (currentState == EnemyState.Patrol|| currentState == EnemyState.Chase) targetSpeed = 1f;
+        if (currentState == EnemyState.Patrol|| currentState == EnemyState.Chase) targetSpeed = 1f;
+
+        float currentSpeed = animator.GetFloat("Speed");
+        animator.SetFloat("Speed", Mathf.MoveTowards(currentSpeed, targetSpeed, Time.deltaTime * 5f));
+    
+}
 
     public void ChangeState(EnemyState newState)
     {
+        if (currentState == newState) return;
+
         currentState = newState;
+
+        if (currentState == EnemyState.Patrol)
+        {
+            isWaiting = false;
+            if (patrolPoints.Length > 0)
+            {
+                agent.SetDestination(patrolPoints[currentPatrolIndex].position);
+            }
+        }
+        else if (currentState == EnemyState.Attack)
+        {
+            attackTimer = attackCooldown;
+        }
     }
 
     public void Die()
     {
         ChangeState(EnemyState.Dead);
         agent.isStopped = true;
-        Destroy(gameObject,2f);
+        AudioManager.instance.PlayEnemyDeathSound();
+        animator.SetTrigger("Die");
+        Destroy(gameObject, 3f);
+    }
+
+    private bool CanSeePlayer()
+    {
+        if (playerTransform == null) return false;
+
+        float distanceToPlayer = Vector3.Distance(transform.position, playerTransform.position);
+
+        if (distanceToPlayer > detectionRange) return false;
+
+        Vector3 origin = transform.position + Vector3.up * eyeHeight;
+        Vector3 targetPoint = playerTransform.position + Vector3.up * eyeHeight;
+        Vector3 direction = (targetPoint - origin).normalized;
+
+        if (Physics.Raycast(origin, direction, out RaycastHit hit, detectionRange, detectionMask))
+        {
+            return hit.collider.CompareTag("Player");
+        }
+        return false;
+    }
+
+    private void HandleIdleState()
+    {
+
+        agent.isStopped = true;
+
+        if (CanSeePlayer())
+        {
+            ChangeState(EnemyState.Chase);
+            return;
+        }
+
+        if (isWaiting)
+        {
+            waitTimer -= Time.deltaTime;
+            if (waitTimer <= 0f)
+            {
+                isWaiting = false;
+                currentPatrolIndex = (currentPatrolIndex + 1) % patrolPoints.Length;
+                ChangeState(EnemyState.Patrol);
+            }
+        }
+    }
+
+    public void HandlePatrolState()
+    {
+
+
+        if (patrolPoints.Length == 0)
+        {
+            ChangeState(EnemyState.Idle);
+            return;
+        }
+
+        if (CanSeePlayer())
+        {
+            ChangeState(EnemyState.Chase);
+            return;
+        }
+
+        agent.isStopped = false;
+
+        if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance)
+        {
+            isWaiting = true;
+            waitTimer = idleWaitTime;
+            ChangeState(EnemyState.Idle);
+        }
+    }
+
+    private void HandleChaseState()
+    {
+
+
+        if (playerTransform == null)
+        {
+            ChangeState(EnemyState.Patrol);
+            return;
+        }
+
+        float distanceToPlayer = Vector3.Distance(transform.position, playerTransform.position);
+
+        if (distanceToPlayer <= attackRange)
+        {
+            ChangeState(EnemyState.Attack);
+            return;
+        }
+
+        if (CanSeePlayer())
+        {
+            Follow(playerTransform);
+        }
+        else
+        {
+            if (distanceToPlayer > detectionRange * 1.5f)
+            {
+                ChangeState(EnemyState.Patrol);
+            }
+            else
+            {
+                Follow(playerTransform);
+            }
+        }
     }
 
     public void HandleAttackState()
     {
         agent.isStopped = true;
-    }
 
-    private void HandleChaseState()
-    {
-        Vector3 origin = transform.position + Vector3.up * eyeHeight;
-        Vector3 targetPoint = playerTransform.position + Vector3.up * eyeHeight;
-        Vector3 direction = (targetPoint - origin).normalized;
-
-        RaycastHit hit;
-
-        if (Physics.Raycast(origin, direction, out hit, detectionRange, DetectionMask))
-        {
-            if (hit.collider.CompareTag("Player"))
-            {
-                float distanceToPlayer = Vector3.Distance(transform.position, playerTransform.position);
-                if (distanceToPlayer <= attackRange)
-                {
-                    ChangeState(EnemyState.Attack);
-                }
-                else
-                {
-                    Follow(playerTransform);
-                }
-            }
-            else
-            {
-                ChangeState(EnemyState.Patrol);
-            }
-        }
-        else
+        if (playerTransform == null)
         {
             ChangeState(EnemyState.Patrol);
+            return;
         }
 
-    }
+        float distanceToPlayer = Vector3.Distance(transform.position, playerTransform.position);
 
-    public void HandlePatrolState()
-    {
-        agent.isStopped=false;
-        if(patrolPoints.Length==0) return;
-
-        agent.SetDestination(patrolPoints[currentPatrolIndex].position);
-
-        if(!agent.pathPending && agent.remainingDistance<0.5f)
+        if (distanceToPlayer > attackRange * 1.5f)
         {
-            isWaiting=true;
-            waitTimer = idleWaitTime;
-            ChangeState(EnemyState.Idle);
+            ChangeState(EnemyState.Chase);
+            return;
         }
 
-    }
-
-    public void HandleIdleState()
-    {
-        agent.isStopped=true;
-
-        if(isWaiting)
+        attackTimer -= Time.deltaTime;
+        if (attackTimer <= 0f)
         {
-            waitTimer -= Time.deltaTime;
-            if(waitTimer<=0f)
-            {
-                isWaiting=false;
-                currentPatrolIndex=(currentPatrolIndex+1)%patrolPoints.Length;
-                ChangeState(EnemyState.Patrol);
-            }
+            animator.SetTrigger("Attack");
+
+            // TODO: attack logic
+            Debug.Log("Enemy attacks player");
+            // player.GetComponent<Damagable>().TakeDamage(attackDamage);
+
+            attackTimer = attackCooldown;
         }
     }
-    public void Follow(Transform playerTransform)
+
+    public void Follow(Transform target)
     {
         agent.isStopped = false;
-        agent.SetDestination(playerTransform.position);
+        agent.SetDestination(target.position);
     }
 
     public void TakeDamage(int damage)
     {
+        if (currentState == EnemyState.Dead) return;
+
         health -= damage;
+        animator.SetTrigger("GetHit");
         UpdateHealthUI();
-        AudioManager.instance.PlayEnemyHitSound();
+
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.PlayEnemyHitSound();
+        }
+        else
+        {
+            Debug.LogWarning("AudioManager instance null");
+        }
+
         if (health <= 0)
         {
             Die();
         }
-    }
-
-    public void UpdateHealthUI()
-    {
-        if (healthBar != null)
+        else
         {
-            healthBar.value = health;
+            ChangeState(EnemyState.Chase);
         }
     }
 
     public void Heal(int amount)
     {
-        health += amount;
+        health = Mathf.Min(health + amount, maxHealth);
+        UpdateHealthUI();
     }
 
-
+    private void UpdateHealthUI()
+    {
+        if (healthBar != null)
+        {
+            healthBar.maxValue = maxHealth;
+            healthBar.value = health;
+        }
+    }
 }
-
-

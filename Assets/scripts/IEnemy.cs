@@ -2,10 +2,9 @@ using UnityEngine;
 
 public interface IEnemy
 {
-    void HandleAttackState();
+    public void HandleAttackState();
     
-    void HandlePatrolState();
+    public void HandlePatrolState();
 
-    void Follow(Transform playerTransform);
-
+    public void Follow(Transform playerTransform);
 }
