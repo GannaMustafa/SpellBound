@@ -15,7 +15,6 @@ public class FireShooting : MonoBehaviour
     public TextMeshProUGUI bulletCountText; 
     public TextMeshProUGUI reloadText;      
 
-    // Ammo Logic
     public int maxAmmoPerClip = 16;
     private int currentAmmo;
 
