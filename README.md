@@ -187,26 +187,6 @@ The repository includes third-party environment, visual-effect, UI, and game ass
 
 Please check each asset's license and attribution requirements before redistributing the project or its assets.
 
-## Screenshots & Demo
-
-Add screenshots or a gameplay video to the repository so visitors can see the actual game. Suggested captures:
-
-- Main menu.
-- Gameplay environment.
-- Player combat and fire projectile.
-- Enemy patrol / chase behaviour.
-- Collectible interaction and inventory UI.
-
-Once uploaded, embed them using repository-relative paths, for example:
-
-```markdown
-![SpellBound main menu](Screenshots/main-menu.png)
-![SpellBound gameplay](Screenshots/gameplay.png)
-![SpellBound combat](Screenshots/combat.png)
-```
-
-Only add screenshots that match the current game build.
-
 ## Development Notes
 
 - The repository is a Unity project, not a standalone executable release. No prebuilt release binary was identified in the repository structure inspected.
